@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Eleições Brasileiras 2026 | Dados Normalizados</title>
+<style>
+  :root {
+    --verde-brasil: #009c3b;
+    --verde-escuro: #006b28;
+    --verde-suave: #e6f5ec;
+    --amarelo-brasil: #ffdf00;
+    --amarelo-ouro: #e5b800;
+    --amarelo-suave: #fffbe0;
+    --azul-brasil: #002776;
+    --azul-medio: #0a3d9c;
+    --azul-suave: #e8eef9;
+    --branco: #ffffff;
+    --fundo-pagina: #f4f6f9;
+    --texto-principal: #1a202c;
+    --texto-secundario: #4a5568;
+    --borda: #cbd5e0;
+    --vermelho-alerta: #c53030;
+    --vermelho-suave: #fff5f5;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--fundo-pagina);
+    color: var(--texto-principal);
+    line-height: 1.5;
+  }
+
+  /* Barra Superior Temática (Verde, Amarelo e Azul) */
+  .top-flag-bar {
+    height: 6px;
+    background: linear-gradient(90deg, var(--verde-brasil) 0%, var(--verde-brasil) 40%, var(--amarelo-brasil) 40%, var(--amarelo-brasil) 70%, var(--azul-brasil) 70%, var(--azul-brasil) 100%);
+  }
+
+  header {
+    background-color: var(--azul-brasil);
+    color: var(--branco);
+    padding: 1.5rem 2rem;
+    border-bottom: 4px solid var(--amarelo-brasil);
+    box-shadow: 0 2px 6px rgba(0, 39, 118, 0.2);
+  }
+
+  .header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .badge-2026 {
+    background-color: var(--amarelo-brasil);
+    color: var(--azul-brasil);
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .header-title p {
+    font-size: 0.9rem;
+    color: #cbd5e0;
+    margin-top: 0.25rem;
+  }
+
+  .header-meta {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    border-left: 3px solid var(--verde-brasil);
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 1.5rem auto;
+    padding: 0 1.5rem 3rem;
+  }
+
+  /* Navegação por Abas */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--borda);
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--texto-secundario);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s ease;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .tab-btn:hover {
+    color: var(--azul-brasil);
+    background-color: var(--azul-suave);
+  }
+
+  .tab-btn.active {
+    color: var(--azul-brasil);
+    border-bottom-color: var(--verde-brasil);
+    background-color: var(--branco);
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cartões de KPIs */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-card {
+    background: var(--branco);
+    border-radius: 8px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-top: 4px solid var(--azul-brasil);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .kpi-card.verde { border-top-color: var(--verde-brasil); }
+  .kpi-card.amarelo { border-top-color: var(--amarelo-ouro); }
+  .kpi-card.azul { border-top-color: var(--azul-brasil); }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    letter-spacing: 0.03em;
+  }
+
+  .kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--azul-brasil);
+    margin: 0.4rem 0;
+  }
+
+  .kpi-card.verde .kpi-value { color: var(--verde-escuro); }
+
+  .kpi-desc {
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+  }
+
+  /* Painéis e Gráficos */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .panel {
+    background: var(--branco);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--fundo-pagina);
+  }
+
+  .panel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--azul-brasil);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .panel-title::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: var(--verde-brasil);
+    border-radius: 2px;
+  }
+
+  /* Barras de Gráfico CSS */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .bar-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 14px;
+    background-color: #edf2f7;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.5s ease;
+  }
+
+  .fill-verde { background-color: var(--verde-brasil); }
+  .fill-azul { background-color: var(--azul-brasil); }
+  .fill-amarelo { background-color: var(--amarelo-ouro); }
+
+  /* Filtros */
+  .filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    background: var(--branco);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--verde-brasil);
+  }
+
+  .filter-group {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .filter-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--azul-brasil);
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: 5px;
+    font-size: 0.9rem;
+    background-color: var(--branco);
+    color: var(--texto-principal);
+  }
+
+  .filter-group input:focus,
+  .filter-group select:focus {
+    outline: none;
+    border-color: var(--verde-brasil);
+    box-shadow: 0 0 0 2px rgba(0, 156, 59, 0.15);
+  }
+
+  /* Tabelas */
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th {
+    background-color: var(--azul-brasil);
+    color: var(--branco);
+    text-align: left;
+    padding: 0.75rem 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  th:first-child { border-top-left-radius: 6px; }
+  th:last-child { border-top-right-radius: 6px; }
+
+  td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  tr:hover td {
+    background-color: var(--verde-suave);
+  }
+
+  /* Tags e Status */
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tag-verde {
+    background-color: var(--verde-suave);
+    color: var(--verde-escuro);
+    border: 1px solid #9ae6b4;
+  }
+
+  .tag-azul {
+    background-color: var(--azul-suave);
+    color: var(--azul-brasil);
+    border: 1px solid #bee3f8;
+  }
+
+  .tag-amarelo {
+    background-color: var(--amarelo-suave);
+    color: #975a16;
+    border: 1px solid #f6e05e;
+  }
+
+  .tag-alerta {
+    background-color: var(--vermelho-suave);
+    color: var(--vermelho-alerta);
+    border: 1px solid #feb2b2;
+  }
+
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--azul-medio);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background-color: var(--azul-suave);
+    font-size: 0.8rem;
+  }
+
+  .source-link:hover {
+    background-color: var(--azul-brasil);
+    color: var(--branco);
+  }
+
+  .info-banner {
+    background-color: var(--amarelo-suave);
+    border-left: 4px solid var(--amarelo-ouro);
+    padding: 0.9rem 1.1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    color: #5f370e;
+  }
+
+  footer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 2rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+    border-top: 1px solid var(--borda);
+  }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .header-meta { text-align: left; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-flag-bar"></div>
+
+<header>
+  <div class="header-container">
+    <div class="header-title">
+      <h1>Monitoramento Eleitoral — Brasil <span class="badge-2026">2026</span></h1>
+      <p>Painel interativo de dados normalizados, auditorias oficiais e checagens de integridade</p>
+    </div>
+    <div class="header-meta">
+      <strong>Padrão de Dados:</strong> ISO 8601 / Normalizado<br>
+      <strong>Fontes:</strong> TSE, Justiça Eleitoral, Agência Brasil, IBGE
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="openTab(event, 'tab-visao')" role="tab">Visão Geral &amp; Gráficos</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-registros')" role="tab">Registros Normalizados (6)</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-dicionario')" role="tab">Dicionário de Normalização</button>
+  </div>
+
+  <!-- ABA 1: VISÃO GERAL -->
+  <section id="tab-visao" class="tab-content active">
+    <div class="info-banner">
+      <strong>Nota Metodológica:</strong> Os dados exibidos refletem exclusivamente informações documentadas nas fontes oficiais do Tribunal Superior Eleitoral (TSE), do portal <em>Fato ou Boato</em>, da <em>Agência Brasil</em> e do escopo institucional do IBGE e universidades públicas.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card verde">
+        <div class="kpi-label">Teste de Integridade (2º Turno)</div>
+        <div class="kpi-value">100%</div>
+        <div class="kpi-desc">Correspondência entre cédulas de papel e votos nas urnas auditadas (25/10/2026).</div>
+      </div>
+      <div class="kpi-card azul">
+        <div class="kpi-label">Registros Catalogados</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-desc">Ocorrências, relatórios oficiais, reportagens e notas metodológicas normalizadas.</div>
+      </div>
+      <div class="kpi-card amarelo">
+        <div class="kpi-label">Modelos em Descarte</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-desc">Modelos antigos (UE2010 e UE2011) reciclados, não utilizados no pleito de 2026.</div>
+      </div>
+      <div class="kpi-card verde">
+        <div class="kpi-label">Alegações de Fraude Comprovadas</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-desc">Todas as alegações analisadas nas checagens oficiais foram classificadas como falsas.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Distribuição por Categoria de Fonte</h2>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Checagem de Fatos Oficial (Fato ou Boato / TSE)</span>
+              <span>2 registros (33,3%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-verde" style="width: 33.3%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Base de Dados / Auditoria Oficial (TSE)</span>
+              <span>2 registros (33,3%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-azul" style="width: 33.3%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Reportagem Jornalística (Agência Brasil)</span>
+              <span>1 registro (16,7%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-amarelo" style="width: 16.7%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Escopo Institucional (IBGE / Universidades)</span>
+              <span>1 registro (16,7%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-verde" style="width: 16.7%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Status de Verificação dos Registros</h2>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Alegação Falsa / Desmentida Oficialmente</span>
+              <span>3 registros (50,0%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-amarelo" style="width: 50.0%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Confirmado / Auditado Oficialmente</span>
+              <span>2 registros (33,3%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-verde" style="width: 33.3%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-info">
+              <span>Orientação de Consulta Institucional</span>
+              <span>1 registro (16,7%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fill-azul" style="width: 16.7%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Indicadores Consolidados (Aba Estatísticas)</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Indicador / Métrica</th>
+              <th>Valor</th>
+              <th>Unidade</th>
+              <th>Fonte Oficial</th>
+              <th>Data Ref.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>EST-01</strong></td>
+              <td>Correspondência no Teste de Integridade (2º Turno)</td>
+              <td><strong>100</strong></td>
+              <td>Percentual (%)</td>
+              <td>Tribunal Superior Eleitoral (TSE)</td>
+              <td>2026-10-25</td>
+            </tr>
+            <tr>
+              <td><strong>EST-02</strong></td>
+              <td>Modelos de urnas antigas em descarte/reciclagem</td>
+              <td><strong>2</strong></td>
+              <td>Modelos (UE2010, UE2011)</td>
+              <td>Justiça Eleitoral (Fato ou Boato)</td>
+              <td>2026-11-24</td>
+            </tr>
+            <tr>
+              <td><strong>EST-03</strong></td>
+              <td>Vínculo de logs repetidos de mesários com sigilo do voto</td>
+              <td><strong>0</strong></td>
+              <td>Vínculos / Impacto</td>
+              <td>Justiça Eleitoral (Fato ou Boato)</td>
+              <td>2026-11-24</td>
+            </tr>
+            <tr>
+              <td><strong>EST-04</strong></td>
+              <td>Total de fontes oficiais e reportagens indexadas</td>
+              <td><strong>6</strong></td>
+              <td>Registros normalizados</td>
+              <td>Base Consolidada 2026</td>
+              <td>2026-11-27</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: REGISTROS NORMALIZADOS -->
+  <section id="tab-registros" class="tab-content">
+    <div class="filters-bar">
+      <div class="filter-group">
+        <label for="searchInput">Buscar por palavra-chave</label>
+        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Ex: urna, log, integridade, IBGE, apuração...">
+      </div>
+      <div class="filter-group">
+        <label for="catFilter">Filtrar por Categoria</label>
+        <select id="catFilter" onchange="filterTable()">
+          <option value="">Todas as categorias</option>
+          <option value="Auditoria Oficial">Auditoria Oficial</option>
+          <option value="Base de Dados Pública">Base de Dados Pública</option>
+          <option value="Checagem de Fatos">Checagem de Fatos</option>
+          <option value="Reportagem">Reportagem</option>
+          <option value="Nota Institucional">Nota Institucional</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="statusFilter">Filtrar por Status</label>
+        <select id="statusFilter" onchange="filterTable()">
+          <option value="">Todos os status</option>
+          <option value="Confirmado">Confirmado / Auditado</option>
+          <option value="Falso">Falso / Desmentido</option>
+          <option value="Informativo">Informativo / Institucional</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Base de Registros Normalizados (<span id="rowCount">6</span> exibidos)</h2>
+      </div>
+      <div class="table-responsive">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data (ISO)</th>
+              <th>Fonte / Órgão</th>
+              <th>Categoria</th>
+              <th>Tema / Alegação Analisada</th>
+              <th>Conclusão / Evidência Documentada</th>
+              <th>Status</th>
+              <th>Acesso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="Auditoria Oficial" data-status="Confirmado">
+              <td><strong>REG-001</strong></td>
+              <td>2026-10-25</td>
+              <td>Tribunal Superior Eleitoral (TSE)</td>
+              <td><span class="tag tag-azul">Auditoria Oficial</span></td>
+              <td>Teste de Integridade do 2º turno das eleições de 2026</td>
+              <td>Auditoria em tempo real confirmou 100% de correspondência entre cédulas de papel preenchidas e votos computados nas urnas eletrônicas auditadas.</td>
+              <td><span class="tag tag-verde">Confirmado</span></td>
+              <td><a class="source-link" href="https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/teste-de-integridade-do-2o-turno-no-tse-confirma-correspondencia-entre-cedulas-e-votos-nas-urnas" target="_blank" rel="noopener">Abrir TSE ↗</a></td>
+            </tr>
+            <tr data-cat="Reportagem" data-status="Falso">
+              <td><strong>REG-002</strong></td>
+              <td>2026-10-26</td>
+              <td>Agência Brasil (EBC)</td>
+              <td><span class="tag tag-amarelo">Reportagem</span></td>
+              <td>Alegações de fraude na apuração dos votos em 2026</td>
+              <td>O TSE desmentiu oficialmente boatos sobre irregularidades na totalização e apuração dos resultados do pleito.</td>
+              <td><span class="tag tag-alerta">Falso</span></td>
+              <td><a class="source-link" href="https://agenciabrasil.ebc.com.br/politica/noticia/2026-10/tse-desmente-alegacao-de-fraude-na-apuracao-dos-votos" target="_blank" rel="noopener">Abrir EBC ↗</a></td>
+            </tr>
+            <tr data-cat="Base de Dados Pública" data-status="Confirmado">
+              <td><strong>REG-003</strong></td>
+              <td>2026-10-30</td>
+              <td>Portal de Resultados — TSE</td>
+              <td><span class="tag tag-azul">Base de Dados Pública</span></td>
+              <td>Disponibilização dos arquivos brutos, boletins de urna e logs</td>
+              <td>Arquivos oficiais de resultados e registros técnicos disponibilizados integralmente para consulta e auditoria pública.</td>
+              <td><span class="tag tag-verde">Confirmado</span></td>
+              <td><a class="source-link" href="https://resultados.tse.jus.br/" target="_blank" rel="noopener">Resultados ↗</a></td>
+            </tr>
+            <tr data-cat="Checagem de Fatos" data-status="Falso">
+              <td><strong>REG-004</strong></td>
+              <td>2026-11-24</td>
+              <td>Justiça Eleitoral (Fato ou Boato)</td>
+              <td><span class="tag tag-verde">Checagem de Fatos</span></td>
+              <td>Vídeos de destruição/descarte de urnas usadas em 2026 e logs repetidos</td>
+              <td>Equipamentos reciclados são modelos antigos (UE2010 e UE2011) não usados em 2026. Logs repetidos referem-se a erros de digitação do mesário na habilitação, sem vínculo com o voto.</td>
+              <td><span class="tag tag-alerta">Falso</span></td>
+              <td><a class="source-link" href="https://www.justicaeleitoral.jus.br/fato-ou-boato/checagens/2026/e-falso-que-urnas-usadas-nas-eleicoes-2026-estejam-sendo-destruidas" target="_blank" rel="noopener">Checagem ↗</a></td>
+            </tr>
+            <tr data-cat="Checagem de Fatos" data-status="Falso">
+              <td><strong>REG-005</strong></td>
+              <td>2026-11-24</td>
+              <td>Justiça Eleitoral (Fato ou Boato)</td>
+              <td><span class="tag tag-verde">Checagem de Fatos</span></td>
+              <td>Relatório apócrifo alegando distorções nos dados eleitorais de 2026</td>
+              <td>Checagem oficial demonstra que o documento apócrifo distorce estatísticas públicas para sugerir fraude inexistente.</td>
+              <td><span class="tag tag-alerta">Falso</span></td>
+              <td><a class="source-link" href="https://www.justicaeleitoral.jus.br/fato-ou-boato/checagens/2026/relatorio-apocrifo-distorce-dados-para-sugerir-fraude-nas-eleicoes-2026" target="_blank" rel="noopener">Checagem ↗</a></td>
+            </tr>
+            <tr data-cat="Nota Institucional" data-status="Informativo">
+              <td><strong>REG-006</strong></td>
+              <td>2026-11-27</td>
+              <td>IBGE e Universidades Públicas</td>
+              <td><span class="tag tag-amarelo">Nota Institucional</span></td>
+              <td>Escopo de atuação em dados demográficos e pesquisas acadêmicas</td>
+              <td>O IBGE produz estatísticas demográficas e socioeconômicas; auditorias eleitorais competem ao TSE, enquanto estudos acadêmicos devem ser consultados diretamente nos repositórios universitários.</td>
+              <td><span class="tag tag-azul">Informativo</span></td>
+              <td><span class="tag tag-azul">Consulta Direta</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: DICIONÁRIO DE NORMALIZAÇÃO -->
+  <section id="tab-dicionario" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Dicionário de Dados e Regras de Normalização</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Campo</th>
+              <th>Tipo de Dado</th>
+              <th>Padrão Aplicado</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>id_registro</strong></td>
+              <td>Texto (String)</td>
+              <td>REG-000</td>
+              <td>Identificador único sequencial de cada ocorrência catalogada.</td>
+            </tr>
+            <tr>
+              <td><strong>data_publicacao</strong></td>
+              <td>Data</td>
+              <td>ISO 8601 (AAAA-MM-DD)</td>
+              <td>Data oficial de publicação da notícia, checagem ou relatório técnico.</td>
+            </tr>
+            <tr>
+              <td><strong>fonte_institucional</strong></td>
+              <td>Texto (String)</td>
+              <td>Nome Oficial Padronizado</td>
+              <td>Órgão público, portal de checagem ou veículo responsável pela informação.</td>
+            </tr>
+            <tr>
+              <td><strong>categoria_registro</strong></td>
+              <td>Categórico</td>
+              <td>Domínio Controlado</td>
+              <td>Classificação entre Auditoria Oficial, Base de Dados Pública, Checagem de Fatos, Reportagem ou Nota Institucional.</td>
+            </tr>
+            <tr>
+              <td><strong>status_verificacao</strong></td>
+              <td>Categórico</td>
+              <td>Confirmado / Falso / Informativo</td>
+              <td>Resultado objetivo da verificação documental baseada nas fontes oficiais.</td>
+            </tr>
+            <tr>
+              <td><strong>url_referencia</strong></td>
+              <td>URL</td>
+              <td>HTTPS Oficial</td>
+              <td>Endereço direto para o documento ou página de esclarecimento original.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Painel gerado com base nos dados normalizados das eleições brasileiras de 2026 • Cores temáticas institucionais (Verde, Amarelo e Azul)
+</footer>
+
+<script>
+  function openTab(evt, tabId) {
+    const contents = document.querySelectorAll('.tab-content');
+    contents.forEach(c => c.classList.remove('active'));
+
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(b => b.classList.remove('active'));
+
+    document.getElementById(tabId).classList.add('active');
+    evt.currentTarget.classList.add('active');
+  }
+
+  function filterTable() {
+    const searchVal = document.getElementById('searchInput').value.toLowerCase();
+    const catVal = document.getElementById('catFilter').value;
+    const statusVal = document.getElementById('statusFilter').value;
+
+    const rows = document.querySelectorAll('#recordsTable tbody tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const rowCat = row.getAttribute('data-cat');
+      const rowStatus = row.getAttribute('data-status');
+
+      const matchSearch = text.includes(searchVal);
+      const matchCat = !catVal || rowCat === catVal;
+      const matchStatus = !statusVal || rowStatus === statusVal;
+
+      if (matchSearch && matchCat && matchStatus) {
+        row.style.display = '';
+        visibleCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    document.getElementById('rowCount').innerText = visibleCount;
+  }
+</script>
+
+</body>
+</html>
